@@ -342,7 +342,7 @@ main{padding:22px 0 120px}
             <option value="hidden">🙈 Caché (pas sur le site)</option>
           </select>
         </label>
-        <label class="switch" style="margin-top:26px"><input type="checkbox" id="ed-featured"><b>★ Produit vedette (en haut du site)</b></label>
+        <label class="switch" style="margin-top:26px"><input type="checkbox" id="ed-featured"><b>★ Produit vedette (grande photo en haut du site)</b></label>
       </div>
       <p class="hint" id="ed-id-hint"></p>
     </div>
@@ -573,7 +573,7 @@ $('#add-product-btn').addEventListener('click', () => openEditor(-1));
 let edIndex = -1, ed = null;
 function blankProduct(){
   const first = store.products[0];
-  return {id: '', code: '', name: '', accent: '', subtitle: '', badge: 'New', status: 'live', featured: false, price: first ? first.price : 0, oldPrice: null, description: '', sizes: first ? [...first.sizes] : ['S', 'M', 'L', 'XL'], soldOutSizes: [], tags: [], images: [], features: []};
+  return {id: '', code: '', name: '', accent: '', subtitle: '', badge: 'New', status: 'live', featured: true, price: first ? first.price : 0, oldPrice: null, description: '', sizes: first ? [...first.sizes] : ['S', 'M', 'L', 'XL'], soldOutSizes: [], tags: [], images: [], features: []};
 }
 function openEditor(i){
   edIndex = i; ed = i < 0 ? blankProduct() : clone(store.products[i]);
