@@ -588,11 +588,11 @@ footer{background:#000;border-top:1px solid var(--line);padding:70px 0 30px;over
           <img id="hero-img" alt="">
           <div class="glare"></div>
           <div class="spin-badge" aria-hidden="true">
-            <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text fill="#fff" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" letter-spacing="5.2"><textPath href="#circ">LIMITED DROP • NOVA ELEGANCE • 2026 • </textPath></text></svg>
+            <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text fill="#fff" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" letter-spacing="5.2"><textPath href="#circ" id="spin-text">LIMITED DROP • NOVA ELEGANCE • 2026 • </textPath></text></svg>
             <div class="core" id="spin-core">01</div>
           </div>
-          <div class="float-tag t1"><b id="ft1-b">New drop</b><span>Train hard</span></div>
-          <div class="float-tag t2"><b id="ft2-b"></b><span>Limited run</span></div>
+          <div class="float-tag t1"><b id="ft1-b">New drop</b><span id="ft1-s">Train hard</span></div>
+          <div class="float-tag t2"><b id="ft2-b"></b><span id="ft2-s">Limited run</span></div>
         </div>
       </div>
       <div class="shock" id="shock1"></div><div class="shock s2" id="shock2"></div>
@@ -853,13 +853,15 @@ function renderHero(){
   $('#hero-h1').innerHTML = `<span class="line" data-split>${esc(h.line1 || '')}</span><span class="line red" data-split>${esc(l2.join(' '))}${l2.length ? ' ' : ''}<span class="glitch-wrap">${esc(lastW)}</span></span>`;
   $('#hero-h1').setAttribute('aria-label', `${h.line1 || ''} ${h.line2 || ''}`.trim());
   $('#hero-sub').innerHTML = md(h.sub || '');
+  $('#ft1-s').textContent = h.tag1Sub || 'Train hard'; $('#ft2-s').textContent = h.tag2Sub || 'Limited run';
+  if (h.spinText) { const t = h.spinText.trim().replace(/\s*•\s*$/, ''); $('#spin-text').textContent = (t + ' • ').repeat(t.length < 18 ? 2 : 1); }
   if (fp) {
     $('#hero-img').src = fp.images?.[0]?.src || ''; $('#hero-img').alt = fp.name;
     $('#hero-cta').innerHTML = `Shop the drop — ${esc(fp.price)} ${esc(cur())} <span class="arrow">→</span>`;
     $('#hero-cta').href = '#p-' + fp.id;
-    $('#ft1-b').textContent = fp.features?.[0]?.title || fp.badge || 'New drop';
+    $('#ft1-b').textContent = h.tag1Title || fp.features?.[0]?.title || fp.badge || 'New drop';
     $('#ft2-b').textContent = `${fp.price} ${cur()}`;
-    $('#spin-core').textContent = (String(fp.badge || '').match(/\d+/) || ['01'])[0];
+    $('#spin-core').textContent = h.spinNumber || (String(fp.badge || '').match(/\d+/) || ['01'])[0];
   } else $('.hero-visual').hidden = true;
   const sizes = [...new Set(PRODUCTS.flatMap(p => p.sizes || []))];
   const prices = PRODUCTS.map(p => Number(p.price)).filter(n => !isNaN(n)), minP = prices.length ? Math.min(...prices) : 0;
