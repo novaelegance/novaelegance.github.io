@@ -37,12 +37,12 @@
     "enabled": true,
     "label": "Drop 02",
     "title": "Drop 02",
-    "text": "A **brand-new tee** — new design, new energy, nothing like Drop 01. We're not showing it yet. **The waitlist sees it first** and gets the link before anyone else.",
+    "text": "A **brand-new tee** — new design, new energy, nothing like Drop 01. We're not showing it yet. **Follow us so you don't miss the release.**",
     "date": "2026-12-12T20:00:00+01:00",
     "specs": [
       "New design",
       "Limited run",
-      "Waitlist first"
+      "Coming soon"
     ],
     "visual": "hoodie",
     "blur": true,
@@ -67,7 +67,7 @@
     },
     {
       "q": "What is Drop 02?",
-      "a": "A completely new tee, different from Drop 01. It's still under wraps — join the waitlist and you'll hear about it before everyone else."
+      "a": "A completely new tee, different from Drop 01. It's still under wraps — stay tuned, the release date is on the countdown."
     }
   ],
   "products": [

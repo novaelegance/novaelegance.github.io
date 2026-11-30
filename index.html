@@ -717,12 +717,6 @@ footer{background:#000;border-top:1px solid var(--line);padding:70px 0 30px;over
         <div class="cd"><b id="cd-m">00</b><span>Min</span></div>
         <div class="cd"><b id="cd-s">00</b><span>Sec</span></div>
       </div>
-      <form class="waitlist reveal" id="waitlist">
-        <input type="text" id="wl-contact" placeholder="Your phone or email" required aria-label="Your phone number or email">
-        <button type="submit" class="btn btn-red" id="wl-btn">Get early access</button>
-      </form>
-      <div class="wl-done" id="wl-done"><span style="font-size:22px">🔥</span><span><b>You're on the list.</b> We'll contact you before the drop goes public.</span></div>
-      <p class="wl-note reveal" id="wl-note">Your contact is sent only to the brand team, to tell you when the drop is out.</p>
     </div>
     <div class="mystery reveal" aria-label="Hidden preview of the next drop">
       <div class="ring r3"></div><div class="ring"></div><div class="ring r2"></div>
@@ -978,7 +972,7 @@ function renderDrop(){
   $('#drop-specs').innerHTML = (d.specs || []).filter(Boolean).slice(0, 3).map((s, i) => `<span class="spec sp${i}">${esc(s)}</span>`).join('');
   renderMystery(d);
   const t1 = [label + ' · Classified', 'Do not cross', 'Coming soon'].map(t => `<span>${esc(t)}</span>`).join('');
-  const t2 = ['Join the waitlist', label, 'Be first'].map(t => `<span>${esc(t)}</span>`).join('');
+  const t2 = ['Coming soon', label, 'Stay tuned'].map(t => `<span>${esc(t)}</span>`).join('');
   $('#tape1').innerHTML = t1.repeat(4); $('#tape2').innerHTML = t2.repeat(4);
   startCountdown(new Date(d.date));
 }
@@ -1012,7 +1006,7 @@ function waLink(text){ const n = String(S.settings.whatsapp || '').replace(/\D/g
 function igLink(){ const h = String(S.settings.instagram || '').trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/[/?].*$/, ''); return h ? `https://instagram.com/${encodeURIComponent(h)}` : ''; }
 function renderFooter(){
   const st = S.settings, em = st.orderEmail, wa = waLink(`Hi ${st.brand}!`), ig = igLink();
-  $('#foot-shop').innerHTML = PRODUCTS.map(p => `<a href="#p-${esc(p.id)}" data-pid="${esc(p.id)}">${esc(p.name)}</a>`).join('') + (S.drop?.enabled ? `<a href="#drop">${esc(S.drop.label)} — Waitlist</a>` : '') + '<a href="#how">How to order</a>';
+  $('#foot-shop').innerHTML = PRODUCTS.map(p => `<a href="#p-${esc(p.id)}" data-pid="${esc(p.id)}">${esc(p.name)}</a>`).join('') + (S.drop?.enabled ? `<a href="#drop">${esc(S.drop.label)} — Coming soon</a>` : '') + '<a href="#how">How to order</a>';
   $$('#foot-shop [data-pid]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); selectProduct(a.dataset.pid, true); }));
   $('#foot-contact').innerHTML = [wa && `<a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`, ig && `<a href="${ig}" target="_blank" rel="noopener">Instagram</a>`, em && `<a href="mailto:${esc(em)}">${esc(em)}</a>`, '<a href="#faq">FAQ</a>'].filter(Boolean).join('');
   $('#faq-contact').innerHTML = `Can't find your answer? ${wa ? `<a href="${wa}" target="_blank" rel="noopener" style="color:var(--red)">Message us on WhatsApp</a>` : em ? `Email <a href="mailto:${esc(em)}" style="color:var(--red)">${esc(em)}</a>` : 'Contact us'} and the team will help.`;
@@ -1362,18 +1356,6 @@ function startCountdown(date){
     cdTimer = setTimeout(tick, 1000);
   })();
 }
-$('#waitlist').addEventListener('submit', async e => {
-  e.preventDefault();
-  const btn = $('#wl-btn'), v = $('#wl-contact').value.trim();
-  if (v.length < 6) { $('#wl-contact').focus(); return; }
-  btn.disabled = true; btn.textContent = 'Joining…';
-  try {
-    const res = await fetch('https://formsubmit.co/ajax/' + S.settings.orderEmail, {method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'}, body: JSON.stringify({_subject: `${S.drop.label} waitlist — ${S.settings.brand}`, Contact: v, Source: 'Website waitlist'})});
-    if (!res.ok) throw new Error();
-    $('#waitlist').style.display = 'none'; $('#wl-note').style.display = 'none'; $('#wl-done').classList.add('show');
-    const r = $('#wl-done').getBoundingClientRect(); burst(r.left + 30, r.top + r.height / 2, 30);
-  } catch (err) { btn.disabled = false; btn.textContent = 'Get early access'; alert('Could not join right now. Please try again.'); }
-});
 </script>
 </body>
 </html>
