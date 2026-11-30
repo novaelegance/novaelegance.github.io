@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T20:11:54.870Z",
+  "updatedAt": "2026-11-30T20:20:40.417Z",
   "settings": {
     "brand": "Nova Elegance",
     "currency": "DT",
@@ -19,7 +19,12 @@
       "pill": "Drop 01 · Live now · Limited stock",
       "line1": "No pain.",
       "line2": "No gain.",
-      "sub": "**Discipline today. Strength tomorrow.** The first Nova Elegance tee — built for the gym, made for the street. When this run is gone, it's gone."
+      "sub": "**Discipline today. Strength tomorrow.** The first Nova Elegance tee — built for the gym, made for the street. When this run is gone, it's gone.",
+      "tag1Title": "test1",
+      "tag1Sub": "test2",
+      "tag2Sub": "tes3",
+      "spinNumber": "test4",
+      "spinText": "test5"
     },
     "bandWords": [
       "No pain no gain",
