@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T20:20:40.417Z",
+  "updatedAt": "2026-11-30T20:22:10.456Z",
   "settings": {
     "brand": "Nova Elegance",
     "currency": "DT",
@@ -85,7 +85,7 @@
       "badge": "New",
       "status": "live",
       "featured": true,
-      "price": 55,
+      "price": 70,
       "oldPrice": null,
       "description": "",
       "sizes": [
