@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T19:20:00.000Z",
+  "updatedAt": "2026-11-30T19:22:25.416Z",
   "settings": {
     "brand": "Nova Elegance",
     "currency": "DT",
@@ -21,7 +21,13 @@
       "line2": "No gain.",
       "sub": "**Discipline today. Strength tomorrow.** The first Nova Elegance tee — built for the gym, made for the street. When this run is gone, it's gone."
     },
-    "bandWords": ["No pain no gain", "Don't give up", "Be 101%", "Nova Elegance", "Train hard"],
+    "bandWords": [
+      "No pain no gain",
+      "Don't give up",
+      "Be 101%",
+      "Nova Elegance",
+      "Train hard"
+    ],
     "finalCta": {
       "title": "Be 101%.",
       "text": "Drop 01 is limited. Once it's gone, the next chance is Drop 02 — and that one's a different tee."
@@ -33,16 +39,65 @@
     "title": "Drop 02",
     "text": "A **brand-new tee** — new design, new energy, nothing like Drop 01. We're not showing it yet. **The waitlist sees it first** and gets the link before anyone else.",
     "date": "2026-12-12T20:00:00+01:00",
-    "specs": ["New design", "Limited run", "Waitlist first"]
+    "specs": [
+      "New design",
+      "Limited run",
+      "Waitlist first"
+    ]
   },
   "faq": [
-    { "q": "How do I order?", "a": "Pick your size and quantity, tap \"Add to bag\", then checkout with your name, phone and address. Your order is sent straight to the Nova Elegance team." },
-    { "q": "How much is delivery?", "a": "7 DT per order, charged once — whether you buy one tee or five." },
-    { "q": "What happens after I order?", "a": "Our team contacts you to confirm your order and delivery details, then ships it to you." },
-    { "q": "Which size should I pick?", "a": "The fit is unisex, available in S, M, L and XL. Pick your usual tee size. Not sure? Add a note at checkout and we'll help when we confirm." },
-    { "q": "What is Drop 02?", "a": "A completely new tee, different from Drop 01. It's still under wraps — join the waitlist and you'll hear about it before everyone else." }
+    {
+      "q": "How do I order?",
+      "a": "Pick your size and quantity, tap \"Add to bag\", then checkout with your name, phone and address. Your order is sent straight to the Nova Elegance team."
+    },
+    {
+      "q": "How much is delivery?",
+      "a": "7 DT per order, charged once — whether you buy one tee or five."
+    },
+    {
+      "q": "What happens after I order?",
+      "a": "Our team contacts you to confirm your order and delivery details, then ships it to you."
+    },
+    {
+      "q": "Which size should I pick?",
+      "a": "The fit is unisex, available in S, M, L and XL. Pick your usual tee size. Not sure? Add a note at checkout and we'll help when we confirm."
+    },
+    {
+      "q": "What is Drop 02?",
+      "a": "A completely new tee, different from Drop 01. It's still under wraps — join the waitlist and you'll hear about it before everyone else."
+    }
   ],
   "products": [
+    {
+      "id": "test",
+      "code": "test",
+      "name": "test",
+      "accent": "test",
+      "subtitle": "test",
+      "badge": "New",
+      "status": "soon",
+      "featured": true,
+      "price": 55,
+      "oldPrice": null,
+      "description": "test",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "soldOutSizes": [],
+      "tags": [
+        "test"
+      ],
+      "images": [
+        {
+          "src": "images/test-mx3nmsu78f2.jpg",
+          "label": ""
+        }
+      ],
+      "features": []
+    },
     {
       "id": "ne-tee-01",
       "code": "NE-TEE-01",
@@ -51,25 +106,60 @@
       "subtitle": "Black · Front logo / back print",
       "badge": "Drop 01",
       "status": "live",
-      "featured": true,
+      "featured": false,
       "price": 55,
       "oldPrice": null,
       "description": "A black tee with the Nova Elegance logo on the chest and the full **NO PAIN NO GAIN** statement across the back. Durable print, lightweight feel, comfortable all day — from the first set to the last.",
-      "sizes": ["S", "M", "L", "XL"],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
       "soldOutSizes": [],
-      "tags": ["Limited stock", "Unisex"],
+      "tags": [
+        "Limited stock",
+        "Unisex"
+      ],
       "images": [
-        { "src": "images/ne-tee-01-poster.jpg", "label": "Poster" },
-        { "src": "images/ne-tee-01-front.jpg", "label": "Front" },
-        { "src": "images/ne-tee-01-back.jpg", "label": "Back" }
+        {
+          "src": "images/ne-tee-01-poster.jpg",
+          "label": "Poster"
+        },
+        {
+          "src": "images/ne-tee-01-front.jpg",
+          "label": "Front"
+        },
+        {
+          "src": "images/ne-tee-01-back.jpg",
+          "label": "Back"
+        }
       ],
       "features": [
-        { "title": "Gym approved", "text": "Moves with you through every rep, every set, every session." },
-        { "title": "Premium quality", "text": "A tee that looks sharp on day one and keeps its shape after." },
-        { "title": "Comfort all day", "text": "Lightweight feel — from the morning session to the night out." },
-        { "title": "Durable print", "text": "The back statement is made to survive training and washing." },
-        { "title": "Unisex fit", "text": "One cut for everyone. Pick your usual size, S to XL." },
-        { "title": "Limited run", "text": "Drop 01 is a limited batch. No restock promises — get it while it's here." }
+        {
+          "title": "Gym approved",
+          "text": "Moves with you through every rep, every set, every session."
+        },
+        {
+          "title": "Premium quality",
+          "text": "A tee that looks sharp on day one and keeps its shape after."
+        },
+        {
+          "title": "Comfort all day",
+          "text": "Lightweight feel — from the morning session to the night out."
+        },
+        {
+          "title": "Durable print",
+          "text": "The back statement is made to survive training and washing."
+        },
+        {
+          "title": "Unisex fit",
+          "text": "One cut for everyone. Pick your usual size, S to XL."
+        },
+        {
+          "title": "Limited run",
+          "text": "Drop 01 is a limited batch. No restock promises — get it while it's here."
+        }
       ]
     }
   ]
