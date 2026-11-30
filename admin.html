@@ -165,9 +165,17 @@ main{padding:22px 0 120px}
     <div class="brandmark">NOVA <b>ELEGANCE</b></div>
     <h1>Espace admin</h1>
     <p class="lead">Ajoute et modifie tes produits, prix, textes et Drops. Les changements sont publiés sur le site en ~1 minute.</p>
+    <div id="pw-login">
+      <label class="f"><span>Mot de passe admin</span><input type="password" id="pw-input" autocomplete="current-password"></label>
+      <button class="btn btn-red" style="width:100%" id="pw-btn">Se connecter</button>
+      <div class="err" id="pw-err"></div>
+      <p class="hint" style="margin:6px 0 0;text-align:center"><a href="#" id="show-token">Première fois ? Se connecter avec une clé GitHub</a></p>
+    </div>
+    <div id="token-login" hidden>
     <label class="f"><span>Clé d'accès GitHub (token)</span><input type="password" id="token-input" placeholder="github_pat_… ou ghp_…" autocomplete="off"></label>
     <button class="btn btn-red" style="width:100%" id="login-btn">Se connecter</button>
     <div class="err" id="login-err"></div>
+    <p class="hint" style="margin:6px 0 0;text-align:center" id="back-pw-wrap"><a href="#" id="show-pw">J'ai déjà un mot de passe</a></p>
     <div class="steps">
       <b>Pas encore de clé ? (une seule fois, 2 minutes)</b>
       <ol>
@@ -178,7 +186,8 @@ main{padding:22px 0 120px}
         <li><b>Permissions → Repository → Contents</b> : <code>Read and write</code></li>
         <li><b>Generate token</b>, copie-le et colle-le ici.</li>
       </ol>
-      <p style="margin-top:10px">La clé reste uniquement sur cet appareil. Ne la partage avec personne.</p>
+      <p style="margin-top:10px">Après la connexion, va dans <b>Réglages → Accès admin</b> et crée un mot de passe : la prochaine fois (sur n'importe quel appareil) tu entres juste le mot de passe.</p>
+    </div>
     </div>
   </div>
 </section>
@@ -223,6 +232,15 @@ main{padding:22px 0 120px}
           <label class="f"><span>Livraison <em>(prix fixe par commande)</em></span><input type="number" min="0" step="0.5" data-k="settings.deliveryFee" data-num></label>
         </div>
         <label class="f"><span>Paiement <em>(ex : Paiement à la livraison — laisse vide pour ne rien afficher)</em></span><input type="text" data-k="settings.paymentNote"></label>
+      </div>
+      <div class="panel">
+        <h3>Accès admin</h3>
+        <p class="hint" style="margin-top:0" id="pw-status">Crée un mot de passe pour te connecter sans la clé GitHub, depuis n'importe quel appareil. La clé est chiffrée avec ce mot de passe : choisis-en un long (10+ caractères) que personne ne peut deviner.</p>
+        <div class="row2">
+          <label class="f"><span>Nouveau mot de passe</span><input type="password" id="pw-new" autocomplete="new-password"></label>
+          <label class="f"><span>Répète le mot de passe</span><input type="password" id="pw-new2" autocomplete="new-password"></label>
+        </div>
+        <button class="btn btn-red" id="pw-save">Enregistrer le mot de passe</button>
       </div>
       <div class="panel">
         <h3>Contact</h3>
@@ -414,7 +432,64 @@ async function boot(){
     else { showLogin('Connexion impossible : ' + e.message); }
   }
 }
-function showLogin(err){ $('#app').hidden = true; $('#login').hidden = false; $('#login-err').textContent = err || ''; $('#token-input').value = ''; }
+function showLogin(err){
+  $('#app').hidden = true; $('#login').hidden = false; $('#token-input').value = ''; $('#pw-input').value = '';
+  $('#login-err').textContent = err || ''; $('#pw-err').textContent = err || '';
+  fetchKeyFile().then(k => { keyFile = k; loginMode(k ? 'pw' : 'token'); });
+}
+function loginMode(m){ $('#pw-login').hidden = m !== 'pw'; $('#token-login').hidden = m !== 'token'; $('#back-pw-wrap').hidden = !keyFile; setTimeout(() => (m === 'pw' ? $('#pw-input') : $('#token-input')).focus(), 50); }
+$('#show-token').addEventListener('click', e => { e.preventDefault(); loginMode('token'); });
+$('#show-pw').addEventListener('click', e => { e.preventDefault(); loginMode('pw'); });
+
+/* ---------- password login: the GitHub key is stored encrypted (AES-GCM, PBKDF2) in data/admin-key.json ---------- */
+const KEY_PATH = 'data/admin-key.json', PBKDF2_ITER = 400000;
+let keyFile = null;
+const b64e = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function fetchKeyFile(){
+  try { const r = await fetch(`${API}/contents/${KEY_PATH}?ref=${BRANCH}&t=${Date.now()}`, {headers: {Accept: 'application/vnd.github.raw+json'}, cache: 'no-store'}); return r.ok ? JSON.parse(await r.text()) : null; } catch (e) { return null; }
+}
+async function deriveKey(pw, salt, iter){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+}
+async function encryptToken(tok, pw){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(pw, salt, PBKDF2_ITER);
+  const data = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, new TextEncoder().encode(tok));
+  return {v: 1, iter: PBKDF2_ITER, salt: b64e(salt), iv: b64e(iv), data: b64e(data)};
+}
+async function decryptToken(k, pw){
+  const key = await deriveKey(pw, b64d(k.salt), k.iter);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64d(k.iv)}, key, b64d(k.data)));
+}
+$('#pw-btn').addEventListener('click', async () => {
+  const pw = $('#pw-input').value; if (!pw) { $('#pw-err').textContent = 'Entre ton mot de passe.'; return; }
+  $('#pw-btn').disabled = true; $('#pw-btn').textContent = 'Connexion…'; $('#pw-err').textContent = '';
+  try {
+    keyFile = keyFile || await fetchKeyFile();
+    if (!keyFile) throw new Error('Aucun mot de passe créé. Connecte-toi avec la clé GitHub.');
+    let tok; try { tok = await decryptToken(keyFile, pw); } catch (e) { throw new Error('Mot de passe incorrect.'); }
+    token = tok; ls.set('ne_admin_token', tok); await boot();
+  } catch (e) { $('#pw-err').textContent = e.message; }
+  $('#pw-btn').disabled = false; $('#pw-btn').textContent = 'Se connecter';
+});
+$('#pw-input').addEventListener('keydown', e => { if (e.key === 'Enter') $('#pw-btn').click(); });
+$('#pw-save').addEventListener('click', async () => {
+  const a = $('#pw-new').value, b = $('#pw-new2').value;
+  if (a.length < 10) { toast('Le mot de passe doit avoir au moins 10 caractères.', true); return; }
+  if (a !== b) { toast('Les deux mots de passe ne sont pas pareils.', true); return; }
+  $('#pw-save').disabled = true; $('#pw-save').textContent = 'Enregistrement…';
+  try {
+    const enc = await encryptToken(token, a);
+    let sha; try { sha = (await gh(`/contents/${KEY_PATH}?ref=${BRANCH}`)).sha; } catch (e) { if (e.status !== 404) throw e; }
+    await gh(`/contents/${KEY_PATH}`, {method: 'PUT', body: JSON.stringify({message: 'Admin: update admin password', content: utf8b64(JSON.stringify(enc, null, 2) + '\n'), branch: BRANCH, ...(sha ? {sha} : {})})});
+    keyFile = enc; $('#pw-new').value = $('#pw-new2').value = '';
+    $('#pw-status').textContent = '✓ Mot de passe enregistré. La prochaine fois, connecte-toi avec ce mot de passe (sur PC ou téléphone).';
+    toast('Mot de passe enregistré ✓');
+  } catch (e) { toast('Erreur : ' + e.message, true); }
+  $('#pw-save').disabled = false; $('#pw-save').textContent = 'Enregistrer le mot de passe';
+});
 $('#login-btn').addEventListener('click', async () => {
   const v = $('#token-input').value.trim();
   if (!v) { $('#login-err').textContent = 'Colle ta clé d\'accès.'; return; }
