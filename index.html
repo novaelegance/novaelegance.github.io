@@ -726,13 +726,7 @@ footer{background:#000;border-top:1px solid var(--line);padding:70px 0 30px;over
     </div>
     <div class="mystery reveal" aria-label="Hidden preview of the next drop">
       <div class="ring r3"></div><div class="ring"></div><div class="ring r2"></div>
-      <div class="silhouette">
-        <svg viewBox="0 0 300 300" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0004"/><stop offset="1" stop-color="#000"/></linearGradient></defs>
-          <path d="M108 30 L70 44 L18 82 L44 132 L72 116 L72 272 L228 272 L228 116 L256 132 L282 82 L230 44 L192 30 Q150 62 108 30 Z" fill="url(#sg)" stroke="#ff1a2d" stroke-width="2.5"/>
-          <path d="M108 30 Q150 62 192 30" fill="none" stroke="#ff1a2d" stroke-width="2"/></svg>
-        <div class="glitch-layer"><svg viewBox="0 0 300 300"><path d="M108 30 L70 44 L18 82 L44 132 L72 116 L72 272 L228 272 L228 116 L256 132 L282 82 L230 44 L192 30 Q150 62 108 30 Z" fill="none" stroke="#00e5ff" stroke-width="3"/></svg></div>
-        <div class="qmark">?</div>
-      </div>
+      <div class="silhouette" id="silhouette"></div>
       <div id="drop-specs"></div>
       <div class="stamp" id="stamp">Classified</div>
     </div>
@@ -982,10 +976,31 @@ function renderDrop(){
   $('#drop-title').innerHTML = `${esc(w.join(' '))} <span class="red glitch" data-text="${esc(last)}">${esc(last)}</span>`;
   $('#drop-text').innerHTML = md(d.text || '');
   $('#drop-specs').innerHTML = (d.specs || []).filter(Boolean).slice(0, 3).map((s, i) => `<span class="spec sp${i}">${esc(s)}</span>`).join('');
+  renderMystery(d);
   const t1 = [label + ' · Classified', 'Do not cross', 'Coming soon'].map(t => `<span>${esc(t)}</span>`).join('');
   const t2 = ['Join the waitlist', label, 'Be first'].map(t => `<span>${esc(t)}</span>`).join('');
   $('#tape1').innerHTML = t1.repeat(4); $('#tape2').innerHTML = t2.repeat(4);
   startCountdown(new Date(d.date));
+}
+/* Mystery visual of the next drop: hoodie / t-shirt outline, or an uploaded photo (set in the admin) */
+const SHAPES = {
+  hoodie: {
+    outline: 'M108 76 C102 42 122 16 150 16 C178 16 198 42 192 76 L238 90 C254 96 262 108 266 124 L284 222 L254 232 L236 150 L234 270 L66 270 L64 150 L46 232 L16 222 L34 124 C38 108 46 96 62 90 Z',
+    details: '<path d="M122 80 C118 54 132 38 150 38 C168 38 182 54 178 80 C168 94 132 94 122 80 Z" fill="#000" stroke="#ff1a2d" stroke-width="2"/><path d="M140 92 L136 136 M160 92 L164 136" stroke="#ff1a2d" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="136" cy="139" r="3" fill="#ff1a2d"/><circle cx="164" cy="139" r="3" fill="#ff1a2d"/><path d="M98 196 L202 196 L216 246 L84 246 Z" fill="none" stroke="#ff1a2d" stroke-width="2"/><path d="M68 256 L232 256 M24 214 L48 220 M276 214 L252 220" stroke="#ff1a2d" stroke-width="2" fill="none"/>'
+  },
+  tshirt: {
+    outline: 'M108 30 L70 44 L18 82 L44 132 L72 116 L72 272 L228 272 L228 116 L256 132 L282 82 L230 44 L192 30 Q150 62 108 30 Z',
+    details: '<path d="M108 30 Q150 62 192 30" fill="none" stroke="#ff1a2d" stroke-width="2"/>'
+  }
+};
+function renderMystery(d){
+  const el = $('#silhouette'), q = d.question !== false ? '<div class="qmark">?</div>' : '';
+  if (d.visual === 'image' && d.image) {
+    el.innerHTML = `<img src="${esc(d.image)}" alt="" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:24px;border:2px solid #ff1a2d;${d.blur !== false ? 'filter:blur(14px) brightness(.55) saturate(1.2);' : ''}">${q}`;
+    return;
+  }
+  const s = SHAPES[d.visual] || SHAPES.hoodie;
+  el.innerHTML = `<svg viewBox="0 0 300 300" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0004"/><stop offset="1" stop-color="#000"/></linearGradient></defs><path d="${s.outline}" fill="url(#sg)" stroke="#ff1a2d" stroke-width="2.5" stroke-linejoin="round"/>${s.details}</svg><div class="glitch-layer"><svg viewBox="0 0 300 300"><path d="${s.outline}" fill="none" stroke="#00e5ff" stroke-width="3" stroke-linejoin="round"/></svg></div>${q}`;
 }
 function renderFaq(){
   const list = (S.faq || []).filter(f => f.q);

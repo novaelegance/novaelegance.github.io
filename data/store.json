@@ -43,7 +43,10 @@
       "New design",
       "Limited run",
       "Waitlist first"
-    ]
+    ],
+    "visual": "hoodie",
+    "blur": true,
+    "question": true
   },
   "faq": [
     {

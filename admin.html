@@ -278,7 +278,23 @@ main{padding:22px 0 120px}
         </div>
         <label class="f"><span>Texte <em>(**mots** = en gras)</em></span><textarea data-k="drop.text"></textarea></label>
         <label class="f"><span>Date et heure de sortie <em>(heure de Tunisie)</em></span><input type="datetime-local" id="drop-date"></label>
-        <label class="f"><span>3 petites étiquettes autour du t-shirt mystère <em>(une par ligne)</em></span><textarea data-k="drop.specs" data-lines style="min-height:70px"></textarea></label>
+        <label class="f"><span>3 petites étiquettes autour du visuel mystère <em>(une par ligne)</em></span><textarea data-k="drop.specs" data-lines style="min-height:70px"></textarea></label>
+      </div>
+      <div class="panel">
+        <h3>Visuel mystère</h3>
+        <p class="hint" style="margin-top:0">Ce qui s'affiche au centre de la section (avec les cercles rouges et le tampon « Classified »).</p>
+        <div class="chips" id="dv-choice">
+          <button class="chip-t" data-v="hoodie">🧥 Hoodie</button>
+          <button class="chip-t" data-v="tshirt">👕 T-shirt</button>
+          <button class="chip-t" data-v="image">🖼️ Ma photo</button>
+        </div>
+        <div id="dv-image-box" hidden>
+          <div class="drop-zone" id="dv-drop"><b>+ Choisir une photo</b><span>Teaser du prochain produit (carrée de préférence).</span></div>
+          <input type="file" id="dv-file" accept="image/*" hidden>
+          <img id="dv-preview" alt="" style="width:180px;aspect-ratio:1/1;object-fit:cover;border-radius:14px;border:1px solid var(--line-r);margin-bottom:14px" hidden>
+          <label class="switch"><input type="checkbox" data-k="drop.blur" data-bool><b>Flouter la photo (effet mystère)</b></label>
+        </div>
+        <label class="switch"><input type="checkbox" data-k="drop.question" data-bool><b>Afficher le gros « ? »</b></label>
       </div>
     </section>
 
@@ -405,7 +421,7 @@ async function fetchStoreRemote(){
   return JSON.parse(await r.text());
 }
 const imgUrl = src => pending.get(src)?.dataUrl || (/^https?:/.test(src) ? src : RAW + src);
-const usedPaths = s => new Set((s.products || []).flatMap(p => (p.images || []).map(i => i.src)));
+const usedPaths = s => new Set([...(s.products || []).flatMap(p => (p.images || []).map(i => i.src)), ...(s.drop && s.drop.image ? [s.drop.image] : [])]);
 function dirtyCount(){
   if (!store) return 0;
   let n = JSON.stringify(store) !== baseJSON ? 1 : 0;
@@ -505,6 +521,7 @@ $('#logout-btn').addEventListener('click', () => {
 function normalize(s){
   s.settings = s.settings || {}; s.settings.hero = s.settings.hero || {}; s.settings.finalCta = s.settings.finalCta || {};
   s.drop = s.drop || {enabled: false}; s.faq = s.faq || []; s.products = s.products || [];
+  s.drop.visual = s.drop.visual || 'hoodie'; if (s.drop.blur === undefined) s.drop.blur = true; if (s.drop.question === undefined) s.drop.question = true;
   s.products.forEach(p => { p.images = p.images || []; p.sizes = p.sizes || []; p.soldOutSizes = p.soldOutSizes || []; p.tags = p.tags || []; p.features = p.features || []; });
 }
 
@@ -698,7 +715,25 @@ function bindFields(){
   const d = store.drop.date ? new Date(store.drop.date) : null;
   if (d && !isNaN(d)) { const t = new Date(d.getTime() + 60 * 60000); $('#drop-date').value = t.toISOString().slice(0, 16); }
   $('#drop-date').onchange = () => { const v = $('#drop-date').value; store.drop.date = v ? v + ':00+01:00' : ''; refreshDirty(); };
+  renderDropVisual();
 }
+function renderDropVisual(){
+  const d = store.drop, v = d.visual || 'hoodie';
+  $$('#dv-choice .chip-t').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('#dv-image-box').hidden = v !== 'image';
+  $('#dv-preview').hidden = !d.image; if (d.image) $('#dv-preview').src = imgUrl(d.image);
+}
+$$('#dv-choice .chip-t').forEach(b => b.addEventListener('click', () => { store.drop.visual = b.dataset.v; renderDropVisual(); refreshDirty(); }));
+$('#dv-drop').addEventListener('click', () => $('#dv-file').click());
+$('#dv-file').addEventListener('change', async () => {
+  const f = $('#dv-file').files[0]; $('#dv-file').value = ''; if (!f) return;
+  try {
+    const {dataUrl, b64} = await resizeImage(f, 1200, .86);
+    const path = `images/drop-teaser-${Date.now().toString(36)}.jpg`;
+    pending.set(path, {dataUrl, b64}); store.drop.image = path; store.drop.visual = 'image';
+    renderDropVisual(); refreshDirty();
+  } catch (e) { toast('Image illisible.', true); }
+});
 
 /* ============================== FAQ ============================== */
 function renderFaq(){
