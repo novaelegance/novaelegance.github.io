@@ -1258,7 +1258,7 @@ function openCheckout(){
       <div class="form-grid">
         <div class="full"><label for="fullname">Full name</label><input type="text" id="fullname" autocomplete="name" required></div>
         <div><label for="phone">Phone</label><input type="tel" id="phone" autocomplete="tel" required></div>
-        <div><label for="email">Email</label><input type="email" id="email" autocomplete="email" required></div>
+        <div><label for="email">Email${waLink() ? ' (optional)' : ''}</label><input type="email" id="email" autocomplete="email" ${waLink() ? '' : 'required'}></div>
         <div class="full"><label for="address">Shipping address</label><input type="text" id="address" autocomplete="street-address" required></div>
         <div><label for="city">City</label><input type="text" id="city" autocomplete="address-level2" required></div>
         <div><label for="postal">Postal code</label><input type="text" id="postal" autocomplete="postal-code" required></div>
@@ -1269,16 +1269,29 @@ function openCheckout(){
         <div class="os-row"><span>Delivery</span><span>${money(fee())}</span></div>
         <div class="os-row os-total"><span>Total</span><span>${money(grandTotal())}</span></div>
       </div>
-      <button type="submit" class="btn btn-red submit-btn" id="submit-btn">Place order — ${money(grandTotal())}</button>
+      <button type="submit" class="btn btn-red submit-btn" id="submit-btn">${waLink() ? 'Continue to WhatsApp' : 'Place order'} — ${money(grandTotal())}</button>
       <p class="form-note">By placing this order you agree that your name, contact details and order summary will be emailed to our team at ${esc(S.settings.orderEmail)} for fulfillment.</p>
     </form>`;
   $('#drawer').classList.remove('open'); $('#modal-wrap').classList.add('open'); $('#overlay').classList.add('open');
   $('#order-form').addEventListener('submit', submitOrder);
   setTimeout(() => $('#fullname').focus(), 400);
 }
+function orderMessage(f){
+  const lines = cart.map(l => { const p = findP(l.id); return `• ${p.name} (${l.size}) × ${l.qty} = ${money(p.price * l.qty)}`; });
+  return [`🛍️ Nouvelle commande — ${S.settings.brand}`, '', `Nom : ${f.name}`, `Tél : ${f.phone}`, `Adresse : ${f.address}, ${f.city} ${f.postal}`, '', ...lines, `Livraison : ${money(fee())}`, `TOTAL : ${money(grandTotal())}`, f.notes ? `\nNotes : ${f.notes}` : ''].join('\n').trim();
+}
 async function submitOrder(e){
   e.preventDefault();
   const btn = $('#submit-btn'); btn.disabled = true; btn.textContent = 'Sending…';
+  const f = {name: $('#fullname').value.trim(), phone: $('#phone').value.trim(), email: $('#email').value.trim(), address: $('#address').value.trim(), city: $('#city').value.trim(), postal: $('#postal').value.trim(), notes: $('#notes').value.trim()};
+  const wa = waLink(orderMessage(f));
+  if (wa) {
+    // WhatsApp is the main channel; the email copy is sent in the background and may fail on some networks.
+    const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 15000);
+    fetch('https://formsubmit.co/ajax/' + S.settings.orderEmail, {method: 'POST', signal: ctrl.signal, headers: {'Content-Type': 'application/json', 'Accept': 'application/json'}, body: JSON.stringify({_subject: `New ${S.settings.brand} order — ${money(grandTotal())}`, Name: f.name, Email: f.email || '—', Phone: f.phone, Address: f.address, City: f.city, 'Postal code': f.postal, Notes: f.notes || '—', Order: cart.map(lineText).join('\n'), 'Delivery fee': money(fee()), Total: money(grandTotal()), Channel: 'WhatsApp checkout'})}).catch(() => {});
+    showWhatsAppStep(wa);
+    return;
+  }
   const payload = {
     _subject: `New ${S.settings.brand} order — ${money(grandTotal())}`,
     Name: $('#fullname').value, Email: $('#email').value, Phone: $('#phone').value,
@@ -1294,6 +1307,18 @@ async function submitOrder(e){
     btn.disabled = false; btn.textContent = 'Place order';
     alert('Something went wrong sending your order. Please try again, or contact us directly.');
   }
+}
+function showWhatsAppStep(wa){
+  $('#modal-content').innerHTML = `
+    <button class="close-btn" onclick="closeAll()" aria-label="Close">&times;</button>
+    <div class="success-box">
+      <div class="check" style="background:#25d366;box-shadow:0 0 60px rgba(37,211,102,.5)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3>Last <span>step</span></h3>
+      <p class="modal-sub">Your order is ready. Tap the button, then press <b style="color:#fff">Send</b> in WhatsApp — that's what confirms it.</p>
+      <a class="btn btn-red" id="wa-send" href="${esc(wa)}" target="_blank" rel="noopener" style="background:#25d366;box-shadow:0 10px 40px -10px rgba(37,211,102,.6);width:100%">Send my order on WhatsApp →</a>
+      <p class="form-note">Didn't open? Make sure WhatsApp is installed, or message us your order directly.</p>
+    </div>`;
+  $('#wa-send').addEventListener('click', () => { cart = []; saveCart(); renderCart(); setTimeout(() => { const r = $('.modal').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 80, 40); }, 100); });
 }
 function showSuccess(){
   $('#modal-content').innerHTML = `
