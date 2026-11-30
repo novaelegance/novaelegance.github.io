@@ -1,7 +1,10 @@
-# Nova Elegance — Drop 01
+# Nova Elegance — official store
 
-Official site for Nova Elegance: the **No Pain No Gain** tee (Drop 01) and the Drop 02 waitlist.
+Live: https://novaelegance.github.io · Admin: https://novaelegance.github.io/admin.html
 
-- Single-file site: everything is in `index.html`.
-- Orders and waitlist sign-ups are sent by email through formsubmit.co.
-- To change the Drop 02 launch date, edit `DROP2_DATE` in `index.html`.
+- `index.html` — the shop. It renders everything from `data/store.json`.
+- `data/store.json` — products, prices, sizes, texts, Drop teaser, FAQ, contact settings.
+- `images/` — product photos.
+- `admin.html` — admin panel. Log in with a fine-grained GitHub token (Contents: read & write on this repo only). Every "Publish" makes one commit with the new photos + store.json; GitHub Pages redeploys in ~1 minute.
+
+Orders and waitlist sign-ups are emailed through formsubmit.co to the address set in the admin.
