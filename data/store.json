@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T20:01:43.142Z",
+  "updatedAt": "2026-11-30T20:05:24.775Z",
   "settings": {
     "brand": "Nova Elegance",
     "currency": "DT",
@@ -72,29 +72,6 @@
   ],
   "products": [
     {
-      "id": "test",
-      "code": "",
-      "name": "test",
-      "accent": "",
-      "subtitle": "",
-      "badge": "New",
-      "status": "live",
-      "featured": false,
-      "price": 55,
-      "oldPrice": null,
-      "description": "",
-      "sizes": [
-        "S",
-        "M",
-        "L",
-        "XL"
-      ],
-      "soldOutSizes": [],
-      "tags": [],
-      "images": [],
-      "features": []
-    },
-    {
       "id": "ne-tee-01",
       "code": "NE-TEE-01",
       "name": "No Pain No Gain Tee",
@@ -157,6 +134,29 @@
           "text": "Drop 01 is a limited batch. No restock promises — get it while it's here."
         }
       ]
+    },
+    {
+      "id": "test",
+      "code": "",
+      "name": "test",
+      "accent": "",
+      "subtitle": "",
+      "badge": "New",
+      "status": "live",
+      "featured": false,
+      "price": 55,
+      "oldPrice": null,
+      "description": "",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "soldOutSizes": [],
+      "tags": [],
+      "images": [],
+      "features": []
     }
   ]
 }
