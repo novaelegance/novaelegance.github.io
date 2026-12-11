@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T16:15:39.124Z",
+  "updatedAt": "2026-12-11T16:19:24.529Z",
   "settings": {
     "brand": "Nova Elegance",
     "currency": "DT",
@@ -100,7 +100,12 @@
       "tags": [
         "limited stock"
       ],
-      "images": [],
+      "images": [
+        {
+          "src": "images/ne-teer-02-mxj6y6nk0x5.jpg",
+          "label": ""
+        }
+      ],
       "features": []
     },
     {
