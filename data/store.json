@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T16:10:44.887Z",
+  "updatedAt": "2026-12-11T16:15:39.124Z",
   "settings": {
     "brand": "Nova Elegance",
     "currency": "DT",
@@ -77,6 +77,33 @@
   ],
   "products": [
     {
+      "id": "ne-teer-02",
+      "code": "NE-TEER-02",
+      "name": "Born in the dark",
+      "accent": "the Dark",
+      "subtitle": "Black : Back print",
+      "badge": "New",
+      "status": "live",
+      "featured": true,
+      "price": 90,
+      "oldPrice": null,
+      "description": "DROP 02 IS HERE — A NEW CHAPTER, A NEW ENERGY. The next evolution of Nova Elegance, designed to stand out. Limited pieces, endless identity. Once it's gone, it's gone.",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "soldOutSizes": [
+        "S"
+      ],
+      "tags": [
+        "limited stock"
+      ],
+      "images": [],
+      "features": []
+    },
+    {
       "id": "ne-tee-01",
       "code": "NE-TEE-01",
       "name": "No Pain No Gain Tee",
@@ -84,7 +111,7 @@
       "subtitle": "Black · Front logo / back print",
       "badge": "Drop 01",
       "status": "soldout",
-      "featured": true,
+      "featured": false,
       "price": 55,
       "oldPrice": null,
       "description": "A black tee with the Nova Elegance logo on the chest and the full **NO PAIN NO GAIN** statement across the back. Durable print, lightweight feel, comfortable all day — from the first set to the last.",
