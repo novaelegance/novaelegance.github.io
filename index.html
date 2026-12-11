@@ -1280,10 +1280,10 @@ function openCheckout(){
       <div class="form-grid">
         <div class="full"><label for="fullname">Full name</label><input type="text" id="fullname" autocomplete="name" required></div>
         <div><label for="phone">Phone</label><input type="tel" id="phone" autocomplete="tel" required></div>
-        <div><label for="email">Email${waLink() ? ' (optional)' : ''}</label><input type="email" id="email" autocomplete="email" ${waLink() ? '' : 'required'}></div>
+        <div><label for="email">Email (optional)</label><input type="email" id="email" autocomplete="email"></div>
         <div class="full"><label for="address">Shipping address</label><input type="text" id="address" autocomplete="street-address" required></div>
-        <div><label for="city">City</label><input type="text" id="city" autocomplete="address-level2" required></div>
-        <div><label for="postal">Postal code</label><input type="text" id="postal" autocomplete="postal-code" required></div>
+        <div><label for="city">City (optional)</label><input type="text" id="city" autocomplete="address-level2"></div>
+        <div><label for="postal">Postal code (optional)</label><input type="text" id="postal" autocomplete="postal-code"></div>
         <div class="full"><label for="notes">Order notes (optional)</label><textarea id="notes" rows="2"></textarea></div>
       </div>
       <div class="order-summary">
@@ -1300,7 +1300,7 @@ function openCheckout(){
 }
 function orderMessage(f){
   const lines = cart.map(l => { const p = findP(l.id); return `• ${p.name} (${l.size}) × ${l.qty} = ${money(p.price * l.qty)}`; });
-  return [`🛍️ Nouvelle commande — ${S.settings.brand}`, '', `Nom : ${f.name}`, `Tél : ${f.phone}`, `Adresse : ${f.address}, ${f.city} ${f.postal}`, '', ...lines, `Livraison : ${money(fee())}`, `TOTAL : ${money(grandTotal())}`, f.notes ? `\nNotes : ${f.notes}` : ''].join('\n').trim();
+  return [`🛍️ Nouvelle commande — ${S.settings.brand}`, '', `Nom : ${f.name}`, `Tél : ${f.phone}`, `Adresse : ${[f.address, [f.city, f.postal].filter(Boolean).join(' ')].filter(Boolean).join(', ')}`, '', ...lines, `Livraison : ${money(fee())}`, `TOTAL : ${money(grandTotal())}`, f.notes ? `\nNotes : ${f.notes}` : ''].join('\n').trim();
 }
 async function submitOrder(e){
   e.preventDefault();
@@ -1326,9 +1326,9 @@ async function submitOrder(e){
 /* Sends the order to the brand. Uses the Google Sheet/Gmail script from the admin when set,
    otherwise formsubmit.co. Always gives up after 20 seconds so the button never loads forever. */
 async function sendOrder(payload){
-  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 20000);
+  const ep = String(S.settings.orderEndpoint || '').trim();
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), ep ? 15000 : 8000);
   try {
-    const ep = String(S.settings.orderEndpoint || '').trim();
     if (ep) {
       const res = await fetch(ep, {method: 'POST', signal: ctrl.signal, headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(payload)});
       const j = await res.json().catch(() => ({}));
