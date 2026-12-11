@@ -827,6 +827,7 @@ function renderAll(){
   renderHero(); renderShop(); renderDrop(); renderFaq(); renderFooter();
   $('#final-title').innerHTML = titleAccent(st.finalCta?.title || 'Be 101%.');
   $('#final-text').innerHTML = md(st.finalCta?.text || '');
+  $('#final-cta').onclick = e => { const fp = PRODUCTS.find(p => p.featured) || PRODUCTS[0]; if (fp) { e.preventDefault(); selectProduct(fp.id, true); } };
   $('#as-del-b').textContent = `Flat ${fee()} ${cur()} delivery`;
   $('#step3').textContent = `Our team contacts you to confirm, then ships it to your door for ${fee()} ${cur()}.`;
   if (st.paymentNote) { $('#as-pay-b').textContent = st.paymentNote; $('#as-pay-s').textContent = 'We call you to confirm before shipping.'; }
@@ -859,6 +860,7 @@ function renderHero(){
     $('#hero-img').src = fp.images?.[0]?.src || ''; $('#hero-img').alt = fp.name;
     $('#hero-cta').innerHTML = `Shop the drop — ${esc(fp.price)} ${esc(cur())} <span class="arrow">→</span>`;
     $('#hero-cta').href = '#p-' + fp.id;
+    $('#hero-cta').onclick = e => { e.preventDefault(); selectProduct(fp.id, true); };
     $('#ft1-b').textContent = h.tag1Title || fp.features?.[0]?.title || fp.badge || 'New drop';
     $('#ft2-b').textContent = `${fp.price} ${cur()}`;
     $('#spin-core').textContent = h.spinNumber || (String(fp.badge || '').match(/\d+/) || ['01'])[0];
@@ -1304,29 +1306,59 @@ async function submitOrder(e){
   e.preventDefault();
   const btn = $('#submit-btn'); btn.disabled = true; btn.textContent = 'Sending…';
   const f = {name: $('#fullname').value.trim(), phone: $('#phone').value.trim(), email: $('#email').value.trim(), address: $('#address').value.trim(), city: $('#city').value.trim(), postal: $('#postal').value.trim(), notes: $('#notes').value.trim()};
-  const wa = waLink(orderMessage(f));
-  if (wa) {
-    // WhatsApp is the main channel; the email copy is sent in the background and may fail on some networks.
-    const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 15000);
-    fetch('https://formsubmit.co/ajax/' + S.settings.orderEmail, {method: 'POST', signal: ctrl.signal, headers: {'Content-Type': 'application/json', 'Accept': 'application/json'}, body: JSON.stringify({_subject: `New ${S.settings.brand} order — ${money(grandTotal())}`, Name: f.name, Email: f.email || '—', Phone: f.phone, Address: f.address, City: f.city, 'Postal code': f.postal, Notes: f.notes || '—', Order: cart.map(lineText).join('\n'), 'Delivery fee': money(fee()), Total: money(grandTotal()), Channel: 'WhatsApp checkout'})}).catch(() => {});
-    showWhatsAppStep(wa);
-    return;
-  }
+  const msg = orderMessage(f), wa = waLink(msg);
   const payload = {
     _subject: `New ${S.settings.brand} order — ${money(grandTotal())}`,
-    Name: $('#fullname').value, Email: $('#email').value, Phone: $('#phone').value,
-    Address: $('#address').value, City: $('#city').value, 'Postal code': $('#postal').value,
-    Notes: $('#notes').value || '—', Order: cart.map(lineText).join('\n'),
-    'Delivery fee': money(fee()), Total: money(grandTotal())
+    Name: f.name, Email: f.email || '—', Phone: f.phone, Address: f.address, City: f.city, 'Postal code': f.postal,
+    Notes: f.notes || '—', Order: cart.map(lineText).join('\n'), 'Delivery fee': money(fee()), Total: money(grandTotal()),
+    Channel: wa ? 'WhatsApp checkout' : 'Website'
   };
+  if (wa) { sendOrder(payload).catch(() => {}); showWhatsAppStep(wa); return; } // WhatsApp = main channel, email copy in background
+  btn.textContent = 'Sending your order…';
   try {
-    const res = await fetch('https://formsubmit.co/ajax/' + S.settings.orderEmail, {method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'}, body: JSON.stringify(payload)});
-    if (!res.ok) throw new Error('Request failed');
+    await sendOrder(payload);
     showSuccess(); cart = []; saveCart(); renderCart();
   } catch (err) {
-    btn.disabled = false; btn.textContent = 'Place order';
-    alert('Something went wrong sending your order. Please try again, or contact us directly.');
+    console.warn('Order send failed:', err);
+    showManualStep(msg);
   }
+}
+/* Sends the order to the brand. Uses the Google Sheet/Gmail script from the admin when set,
+   otherwise formsubmit.co. Always gives up after 20 seconds so the button never loads forever. */
+async function sendOrder(payload){
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const ep = String(S.settings.orderEndpoint || '').trim();
+    if (ep) {
+      const res = await fetch(ep, {method: 'POST', signal: ctrl.signal, headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(payload)});
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || j.ok === false) throw new Error('endpoint ' + res.status);
+      return;
+    }
+    const res = await fetch('https://formsubmit.co/ajax/' + S.settings.orderEmail, {method: 'POST', signal: ctrl.signal, headers: {'Content-Type': 'application/json', 'Accept': 'application/json'}, body: JSON.stringify(payload)});
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || String(j.success) === 'false') throw new Error(j.message || ('formsubmit ' + res.status));
+  } finally { clearTimeout(timer); }
+}
+/* Fallback when automatic sending failed: the customer sends the prepared order themselves. */
+function showManualStep(msg){
+  const em = S.settings.orderEmail, ig = igLink();
+  const mail = em ? `mailto:${em}?subject=${encodeURIComponent(`Commande ${S.settings.brand} — ${money(grandTotal())}`)}&body=${encodeURIComponent(msg)}` : '';
+  const done = () => { cart = []; saveCart(); renderCart(); };
+  $('#modal-content').innerHTML = `
+    <button class="close-btn" onclick="closeAll()" aria-label="Close">&times;</button>
+    <div class="success-box">
+      <h3>Almost <span>there</span></h3>
+      <p class="modal-sub">Your connection blocked the automatic sending. Your order is ready — send it to us with one tap:</p>
+      <div style="display:grid;gap:10px">
+        ${mail ? `<a class="btn btn-red" data-done href="${esc(mail)}" style="width:100%">✉️ Send my order by email</a>` : ''}
+        ${ig ? `<a class="btn btn-ghost" data-done href="${esc(ig)}" target="_blank" rel="noopener" style="width:100%">📷 Send it on Instagram (paste the order)</a>` : ''}
+        <button class="btn btn-ghost" id="copy-order" style="width:100%">📋 Copy my order</button>
+      </div>
+      <pre style="text-align:left;white-space:pre-wrap;font:500 12px var(--mono);color:var(--soft);background:#000;border:1px solid var(--line-2);border-radius:12px;padding:12px;margin-top:14px;max-height:160px;overflow:auto">${esc(msg)}</pre>
+    </div>`;
+  $$('#modal-content [data-done]').forEach(a => a.addEventListener('click', done));
+  $('#copy-order').addEventListener('click', async () => { try { await navigator.clipboard.writeText(msg); $('#copy-order').textContent = '✓ Copied'; } catch (e) { $('#copy-order').textContent = 'Select the text below to copy'; } });
 }
 function showWhatsAppStep(wa){
   $('#modal-content').innerHTML = `

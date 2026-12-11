@@ -244,7 +244,9 @@ main{padding:22px 0 120px}
       </div>
       <div class="panel">
         <h3>Contact</h3>
-        <label class="f"><span>Email des commandes <em>(les commandes et la waitlist arrivent ici)</em></span><input type="email" data-k="settings.orderEmail"></label>
+        <label class="f"><span>Email des commandes <em>(si l'envoi automatique échoue, le client peut t'écrire ici)</em></span><input type="email" data-k="settings.orderEmail"></label>
+        <label class="f"><span>Lien de réception des commandes <em>(Google Sheet + Gmail — recommandé)</em></span><input type="text" data-k="settings.orderEndpoint" placeholder="https://script.google.com/macros/s/…/exec"></label>
+        <p class="hint">Avec ce lien, chaque commande arrive dans ta boîte Gmail <b>et</b> dans un tableau Google Sheets. Mode d'emploi : <a href="https://github.com/novaelegance/novaelegance.github.io/blob/main/tools/orders-google-script.gs" target="_blank" rel="noopener">ouvrir le script</a> (les 4 étapes sont écrites en haut). Vide = ancien service formsubmit (bloqué sur certaines connexions en Tunisie).</p>
         <div class="row2">
           <label class="f"><span>WhatsApp <em>(ex : 21612345678 — vide = pas de bouton)</em></span><input type="text" data-k="settings.whatsapp" inputmode="tel"></label>
           <label class="f"><span>Instagram <em>(ex : novaelegance)</em></span><input type="text" data-k="settings.instagram"></label>
