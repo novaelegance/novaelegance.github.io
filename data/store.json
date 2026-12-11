@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T16:43:25.663Z",
+  "updatedAt": "2026-12-11T18:26:25.779Z",
   "settings": {
     "brand": "Nova Elegance",
     "currency": "DT",
@@ -37,7 +37,8 @@
     "finalCta": {
       "title": "Be 101%.",
       "text": "droop 2  THEY SAID THE NIGHT WAS TOO DEEP."
-    }
+    },
+    "orderEndpoint": "https://script.google.com/macros/s/AKfycbx2AoIQD1ZWfbqxx_c1MUj4vpNqEIkugwJMnZmyAvP8NLKUoN8IqObnZ6UlR-0PdmhH/exec"
   },
   "drop": {
     "enabled": true,

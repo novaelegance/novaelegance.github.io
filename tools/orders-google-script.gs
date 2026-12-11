@@ -11,10 +11,15 @@
  *
  * Each order is added as a row in the sheet and emailed to the Google account that deployed the script.
  */
+// Only needed for a standalone script (not created from the sheet's Extensions menu):
+// the ID is the long part of the sheet's URL, between /d/ and /edit.
+var SHEET_ID = '';
+
 function doPost(e) {
   try {
     var d = JSON.parse(e.postData.contents);
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    var book = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID);
+    var sheet = book.getSheets()[0];
     var cols = ['Date', 'Name', 'Phone', 'Email', 'Address', 'City', 'Postal code', 'Order', 'Delivery fee', 'Total', 'Notes', 'Channel'];
     if (sheet.getLastRow() === 0) sheet.appendRow(cols);
     sheet.appendRow(cols.map(function (c) { return c === 'Date' ? new Date() : (d[c] || ''); }));
