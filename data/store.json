@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T16:32:02.450Z",
+  "updatedAt": "2026-12-11T16:43:25.663Z",
   "settings": {
     "brand": "Nova Elegance",
     "currency": "DT",
@@ -22,7 +22,12 @@
       "tag1Sub": "Drop",
       "tag2Sub": "Limited stock",
       "spinNumber": "02",
-      "spinText": "By Now"
+      "spinText": "By Now",
+      "specs": {
+        "0": {
+          "value": "FROM 90 DT"
+        }
+      }
     },
     "bandWords": [
       "Born in the dark",
