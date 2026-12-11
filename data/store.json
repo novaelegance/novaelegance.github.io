@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T16:19:24.529Z",
+  "updatedAt": "2026-12-11T16:27:02.285Z",
   "settings": {
     "brand": "Nova Elegance",
     "currency": "DT",
@@ -9,33 +9,29 @@
     "instagram": "",
     "paymentNote": "",
     "announcements": [
-      "Drop 01 is live — No Pain No Gain",
+      "Drop 02 is live — Born in the dark",
       "Limited stock",
-      "7 DT flat delivery, any quantity",
-      "Drop 02 is loading",
-      "Discipline today. Strength tomorrow."
+      "7 DT flat delivery, any quantity"
     ],
     "hero": {
       "pill": "Drop 02 · Live now · Limited stock",
-      "line1": "Born in",
+      "line1": "Born in ",
       "line2": " the dark",
       "sub": "DROP 02 IS HERE — A NEW CHAPTER, A NEW ENERGY. The next evolution of Nova Elegance, designed to stand out. Limited pieces, endless identity. Once it's gone, it's gone.",
-      "tag1Title": "",
-      "tag1Sub": "",
-      "tag2Sub": "",
-      "spinNumber": "",
-      "spinText": ""
+      "tag1Title": "test1",
+      "tag1Sub": "test2",
+      "tag2Sub": "test 3",
+      "spinNumber": "tes4",
+      "spinText": "test5"
     },
     "bandWords": [
-      "No pain no gain",
-      "Don't give up",
-      "Be 101%",
-      "Nova Elegance",
-      "Train hard"
+      "Born in the dark",
+      "THEY SAID THE NIGHT WAS TOO DEEP.",
+      "Nova Elegance"
     ],
     "finalCta": {
       "title": "Be 101%.",
-      "text": "Drop 01 is limited. Once it's gone, the next chance is Drop 02 — and that one's a different tee."
+      "text": "droop 2  THEY SAID THE NIGHT WAS TOO DEEP."
     }
   },
   "drop": {
