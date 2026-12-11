@@ -865,11 +865,20 @@ function renderHero(){
   } else $('.hero-visual').hidden = true;
   const sizes = [...new Set(PRODUCTS.flatMap(p => p.sizes || []))];
   const prices = PRODUCTS.map(p => Number(p.price)).filter(n => !isNaN(n)), minP = prices.length ? Math.min(...prices) : 0;
-  $('#hero-specs').innerHTML = `
-    <div><b>${PRODUCTS.length > 1 ? 'From ' : ''}${esc(minP)}<em> ${esc(cur())}</em></b>Per piece</div>
-    ${sizes.length ? `<div><b>${esc(sizes[0])}${sizes.length > 1 ? '–' + esc(sizes[sizes.length - 1]) : ''}</b>Sizes</div>` : ''}
-    <div><b>${esc(fee())}<em> ${esc(cur())}</em></b>Flat delivery</div>
-    <div><b>101<em>%</em></b>Effort</div>`;
+  // 4 small figures under the buttons. Admin can override value/label; empty value = automatic.
+  const auto = [
+    {value: `${PRODUCTS.length > 1 ? 'From ' : ''}${minP} ${cur()}`, label: 'Per piece'},
+    {value: sizes.length ? sizes[0] + (sizes.length > 1 ? '–' + sizes[sizes.length - 1] : '') : '', label: 'Sizes'},
+    {value: `${fee()} ${cur()}`, label: 'Flat delivery'},
+    {value: '101%', label: 'Effort'}
+  ];
+  const ov = h.specs || [];
+  const redTail = v => { const m = String(v).match(/^(.*?)(\s*(?:%|DT|TND|€|\$))$/i); return m ? `${esc(m[1])}<em>${esc(m[2])}</em>` : esc(v); };
+  $('#hero-specs').innerHTML = auto.map((a, i) => {
+    const o = ov[i] || {}; if (o.hide) return '';
+    const value = (o.value || '').trim() || a.value, label = (o.label || '').trim() || a.label;
+    return value ? `<div><b>${redTail(value)}</b>${esc(label)}</div>` : '';
+  }).join('');
 }
 function statusChip(p){
   if (p.status === 'soon') return '<span class="chip soon">Coming soon</span>';

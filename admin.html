@@ -268,6 +268,23 @@ main{padding:22px 0 120px}
           <label class="f"><span>Numéro dans le rond rouge <em>(ex : 02)</em></span><input type="text" data-k="settings.hero.spinNumber"></label>
           <label class="f"><span>Texte qui tourne <em>(ex : NEW DROP • NOVA ELEGANCE)</em></span><input type="text" data-k="settings.hero.spinText"></label>
         </div>
+        <p class="hint" style="margin:4px 0 12px"><b style="color:#fff">Les 4 chiffres sous les boutons</b> (FROM 55 DT · S-XL · 7 DT · 101%) — laisse vide pour garder l'automatique. « DT » ou « % » à la fin s'affiche en rouge.</p>
+          <div class="row2" style="margin-bottom:0">
+            <label class="f"><span>Chiffre 1 — valeur <em>(auto : FROM 55 DT)</em></span><input type="text" data-k="settings.hero.specs.0.value" placeholder="vide = automatique"></label>
+            <label class="f"><span>Chiffre 1 — petit texte <em>(Per piece)</em></span><input type="text" data-k="settings.hero.specs.0.label" placeholder="Per piece"></label>
+          </div>
+          <div class="row2" style="margin-bottom:0">
+            <label class="f"><span>Chiffre 2 — valeur <em>(auto : S-XL)</em></span><input type="text" data-k="settings.hero.specs.1.value" placeholder="vide = automatique"></label>
+            <label class="f"><span>Chiffre 2 — petit texte <em>(Sizes)</em></span><input type="text" data-k="settings.hero.specs.1.label" placeholder="Sizes"></label>
+          </div>
+          <div class="row2" style="margin-bottom:0">
+            <label class="f"><span>Chiffre 3 — valeur <em>(auto : 7 DT)</em></span><input type="text" data-k="settings.hero.specs.2.value" placeholder="vide = automatique"></label>
+            <label class="f"><span>Chiffre 3 — petit texte <em>(Flat delivery)</em></span><input type="text" data-k="settings.hero.specs.2.label" placeholder="Flat delivery"></label>
+          </div>
+          <div class="row2" style="margin-bottom:0">
+            <label class="f"><span>Chiffre 4 — valeur <em>(101%)</em></span><input type="text" data-k="settings.hero.specs.3.value" placeholder="vide = automatique"></label>
+            <label class="f"><span>Chiffre 4 — petit texte <em>(Effort)</em></span><input type="text" data-k="settings.hero.specs.3.label" placeholder="Effort"></label>
+          </div>
         <label class="f"><span>Bandeau rouge tout en haut <em>(une phrase par ligne)</em></span><textarea data-k="settings.announcements" data-lines></textarea></label>
         <label class="f"><span>Grande bande qui défile <em>(un mot/phrase par ligne)</em></span><textarea data-k="settings.bandWords" data-lines></textarea></label>
         <div class="row2">
