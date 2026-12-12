@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T18:26:25.779Z",
+  "updatedAt": "2026-12-12T07:33:18.134Z",
   "settings": {
     "brand": "Nova Elegance",
     "currency": "DT",
@@ -96,9 +96,7 @@
         "L",
         "XL"
       ],
-      "soldOutSizes": [
-        "S"
-      ],
+      "soldOutSizes": [],
       "tags": [
         "limited stock"
       ],
