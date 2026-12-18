@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T10:42:09.203Z",
+  "updatedAt": "2026-12-18T12:03:29.091Z",
   "settings": {
     "brand": "Nova Elegance",
     "currency": "DT",
@@ -91,7 +91,7 @@
       "status": "live",
       "featured": true,
       "price": 90,
-      "oldPrice": null,
+      "oldPrice": 110,
       "description": "DROP 02 IS HERE — A NEW CHAPTER, A NEW ENERGY. The next evolution of Nova Elegance, designed to stand out. Limited pieces, endless identity. Once it's gone, it's gone.",
       "sizes": [
         "S",
