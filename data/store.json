@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T18:53:09.694Z",
+  "updatedAt": "2026-12-18T10:42:09.203Z",
   "settings": {
     "brand": "Nova Elegance",
     "currency": "DT",
@@ -88,7 +88,7 @@
       "accent": "the Dark",
       "subtitle": "Black : Back print",
       "badge": "New",
-      "status": "soldout",
+      "status": "live",
       "featured": true,
       "price": 90,
       "oldPrice": null,
